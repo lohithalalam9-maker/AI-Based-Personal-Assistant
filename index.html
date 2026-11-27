@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Based Personal Assistant</title>
+<style>
+:root{--bg:#f4f6ff;--card:#fff;--ink:#202544;--muted:#68708d;--accent:#6558d3;--accent2:#8d7ff0;--line:#e6e8f3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#eef0ff,#f8f9ff);color:var(--ink)}
+header{background:linear-gradient(120deg,#5146b8,#8878ed);color:white;padding:28px 18px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(24px,5vw,36px)}header p{margin:0;opacity:.92}
+.wrap{max-width:1050px;margin:22px auto;padding:0 15px}
+.welcome{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:18px;box-shadow:0 8px 25px #363c7210}
+.welcome strong{color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 25px #363c720c}
+.card h2{font-size:19px;margin:0 0 14px;display:flex;gap:9px;align-items:center}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d9dced;border-radius:10px;font:inherit;margin:6px 0 10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:white;font-weight:600;cursor:pointer;margin:3px 3px 3px 0}
+button:hover{background:#5146b8}button.secondary{background:#eceaff;color:#5146b8}button.danger{background:#ffe9ec;color:#a52d45}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:130px}
+#chat{height:210px;overflow:auto;background:#f7f7ff;border-radius:12px;padding:10px;margin:8px 0;border:1px solid var(--line)}
+.msg{padding:9px 11px;border-radius:12px;margin:6px 0;max-width:92%;line-height:1.4;white-space:pre-wrap}
+.bot{background:#e9e7ff;margin-right:auto}.user{background:#dff5eb;margin-left:auto}
+#clock{font-size:34px;font-weight:700;color:var(--accent);margin:8px 0}
+ul{padding-left:20px;margin-bottom:0}li{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+li button{float:right;padding:5px 9px;font-size:12px}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);padding:25px 10px;font-size:13px}
+.pill{display:inline-block;background:#eeecff;color:#5146b8;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 AI-Based Personal Assistant</h1>
+  <p>Your simple digital helper for everyday tasks</p>
+</header>
+<main class="wrap">
+  <section class="welcome">
+    <span class="pill">Student Project</span>
+    <h2>Welcome, Lohitha!</h2>
+    <p>This beginner-friendly assistant brings chat help, voice input, a clock, calculator, to-do list and notes together in one website.</p>
+    <p class="small"><strong>Project by:</strong> L. Lohitha &nbsp; | &nbsp; <strong>Roll No:</strong> 266K1A4238</p>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>💬 AI Chat Assistant</h2>
+      <div id="chat" aria-live="polite"><div class="msg bot">Hello Lohitha! I am your personal assistant. Ask me about time, date, study tips, or simple calculations.</div></div>
+      <div class="row"><input id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendMessage()"><button onclick="sendMessage()">Send</button></div>
+      <div class="row"><button class="secondary" onclick="startVoice()">🎙️ Speak</button><button class="secondary" onclick="speakLast()">🔊 Read reply</button></div>
+      <p class="small">Note: This demo uses built-in responses and browser voice features. It does not connect to an online AI service.</p>
+    </article>
+
+    <article class="card">
+      <h2>🕒 Digital Clock</h2>
+      <div id="clock">--:--:--</div>
+      <div id="dateText" class="small"></div>
+      <p class="small">The clock updates automatically using your device's local time.</p>
+    </article>
+
+    <article class="card">
+      <h2>🧮 Calculator</h2>
+      <input id="calcInput" placeholder="Example: (12 + 8) * 2">
+      <button onclick="calculate()">Calculate</button><button class="secondary" onclick="document.getElementById('calcInput').value='';document.getElementById('calcResult').textContent='';">Clear</button>
+      <p id="calcResult" aria-live="polite"></p>
+      <p class="small">Use numbers and +, -, *, /, parentheses and decimals.</p>
+    </article>
+
+    <article class="card">
+      <h2>✅ To-do List</h2>
+      <div class="row"><input id="todoInput" placeholder="Enter a task..." onkeydown="if(event.key==='Enter')addTodo()"><button onclick="addTodo()">Add</button></div>
+      <ul id="todoList"></ul>
+    </article>
+
+    <article class="card">
+      <h2>📝 Quick Notes</h2>
+      <textarea id="notes" placeholder="Write your notes here..."></textarea>
+      <div class="row"><button onclick="saveNotes()">Save Notes</button><button class="secondary" onclick="clearNotes()">Clear</button></div>
+      <p id="noteStatus" class="small">Notes are saved in this browser on this device.</p>
+    </article>
+
+    <article class="card">
+      <h2>🌟 Quick Help</h2>
+      <p>Try asking the assistant:</p>
+      <ul>
+        <li>What time is it?</li><li>What is today's date?</li><li>Give me a study tip</li><li>What can you do?</li>
+      </ul>
+      <button class="secondary" onclick="quickAsk('Give me a study tip')">Get a study tip</button>
+      <button class="secondary" onclick="quickAsk('What can you do?')">Show features</button>
+    </article>
+  </section>
+</main>
+<footer>AI-Based Personal Assistant · Beginner-friendly HTML, CSS and JavaScript project</footer>
+<script>
+let lastReply = "Hello Lohitha! How can I help you?";
+function updateClock(){
+ const now=new Date();
+ document.getElementById('clock').textContent=now.toLocaleTimeString();
+ document.getElementById('dateText').textContent=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+setInterval(updateClock,1000);updateClock();
+
+function addMessage(text,who){
+ const box=document.getElementById('chat'),div=document.createElement('div');
+ div.className='msg '+who;div.textContent=text;box.appendChild(div);box.scrollTop=box.scrollHeight;
+}
+function getReply(message){
+ const q=message.toLowerCase(),now=new Date();
+ if(q.includes('hello')||q.includes('hi')||q.includes('hey'))return 'Hello! Welcome back. What would you like help with?';
+ if(q.includes('time'))return 'The current time is '+now.toLocaleTimeString()+'.';
+ if(q.includes('date')||q.includes('day'))return 'Today is '+now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.';
+ if(q.includes('study')||q.includes('exam'))return 'Study tip: Choose one small topic, study for 25 minutes, take a short break, and then practise a few questions.';
+ if(q.includes('your name')||q.includes('who are you'))return 'I am your AI-Based Personal Assistant demo.';
+ if(q.includes('what can you do')||q.includes('features'))return 'I can show the time and date, give simple study tips, accept voice input, calculate expressions, and help you manage tasks and notes.';
+ if(q.includes('thank'))return 'You are welcome! Have a productive day.';
+ return 'I am a beginner demo assistant, so I may not know that yet. Try asking for the time, date, a study tip, or my features.';
+}
+function sendMessage(){
+ const input=document.getElementById('chatInput'),msg=input.value.trim();if(!msg)return;
+ addMessage(msg,'user');input.value='';lastReply=getReply(msg);addMessage(lastReply,'bot');
+}
+function quickAsk(q){document.getElementById('chatInput').value=q;sendMessage();}
+function speakLast(){
+ if(!('speechSynthesis' in window)){alert('Speech output is not supported in this browser.');return;}
+ speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(lastReply));
+}
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Voice input is not supported in this browser. Try Chrome.');return;}
+ const rec=new SR();rec.lang='en-IN';rec.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript;sendMessage();};rec.onerror=()=>alert('Could not recognise speech. Please try again.');rec.start();
+}
+function calculate(){
+ const input=document.getElementById('calcInput').value.trim(),out=document.getElementById('calcResult');
+ if(!/^[0-9+\-*/().\s%]+$/.test(input)){out.textContent='Please enter a valid arithmetic expression.';return;}
+ try{const result=Function('"use strict";return ('+input.replace(/%/g,'/100')+')')();out.textContent=Number.isFinite(result)?'Result: '+result:'Please check your expression.';}
+ catch(e){out.textContent='Invalid expression. Example: (12 + 8) * 2';}
+}
+function addTodo(){
+ const input=document.getElementById('todoInput'),value=input.value.trim();if(!value)return;
+ const li=document.createElement('li'),span=document.createElement('span'),btn=document.createElement('button');
+ span.textContent=value;btn.textContent='Delete';btn.className='danger';btn.onclick=()=>li.remove();
+ li.append(span,btn);document.getElementById('todoList').appendChild(li);input.value='';
+}
+function saveNotes(){
+ try{localStorage.setItem('lohithaAssistantNotes',document.getElementById('notes').value);document.getElementById('noteStatus').textContent='Notes saved successfully on this device.';}
+ catch(e){document.getElementById('noteStatus').textContent='Could not save notes in this browser.';}
+}
+function clearNotes(){document.getElementById('notes').value='';try{localStorage.removeItem('lohithaAssistantNotes');}catch(e){}document.getElementById('noteStatus').textContent='Notes cleared.';}
+try{document.getElementById('notes').value=localStorage.getItem('lohithaAssistantNotes')||'';}catch(e){}
+</script>
+</body>
+</html>
